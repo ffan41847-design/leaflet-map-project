@@ -1,0 +1,64 @@
+class Extension {
+    constructor() {
+        this.mapElement = null;
+    }
+
+    getInfo() {
+        return {
+            id: 'leafletpublic',
+            name: 'Leaflet公開読込 (GPS)',
+            color1: '#0078A8', 
+            color2: '#006B95',
+            blocks: [
+                {
+                    opcode: 'showPublicMap',
+                    blockType: Scratch.BlockType.COMMAND,
+                    // 実行時に公開されたHTTPS URLを入力
+                    text: '公開地図をステージ全体に表示 (URL:[URL])',
+                    arguments: {
+                        URL: { type: Scratch.ArgumentType.STRING, defaultValue: 'https://example.com/map_gps_public.html' } 
+                    }
+                },
+                {
+                    opcode: 'hidePublicMap',
+                    blockType: Scratch.BlockType.COMMAND,
+                    text: '地図を非表示'
+                }
+            ]
+        };
+    }
+
+    showPublicMap(args) {
+        if (this.mapElement) {
+            this.mapElement.style.display = 'block';
+            return;
+        }
+
+        const mapUrl = args.URL;
+        const iframe = document.createElement('iframe');
+        iframe.id = 'leaflet-iframe';
+        
+        // 公開URLを設定 (HTTPSが必須)
+        iframe.src = mapUrl;
+
+        // ステージサイズ (480x360) に固定し、DOMに挿入
+        iframe.style.position = 'absolute';
+        iframe.style.top = '0';
+        iframe.style.left = '0';
+        iframe.style.width = '480px'; 
+        iframe.style.height = '360px'; 
+        iframe.style.border = 'none';
+        iframe.style.zIndex = '100'; 
+
+        document.body.appendChild(iframe);
+        this.mapElement = iframe;
+    }
+
+    hidePublicMap() {
+        if (this.mapElement) {
+            this.mapElement.style.display = 'none';
+        }
+    }
+}
+
+Scratch.extensions.register(new Extension());
